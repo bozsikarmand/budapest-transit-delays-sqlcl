@@ -16,6 +16,7 @@ create or replace package body kfg.kfg_report as
                                       ));
     begin
     -- l_days is an integer, so concatenating it cannot inject SQL
+        -- Hungarian number format (1 509 544; 89,0): AOP prints strings as given
         return q'[select 'kfg-weekly-report' as "filename",
   cursor(
     select 'Heti késési riport' as "title",
@@ -27,11 +28,11 @@ create or replace package body kfg.kfg_report as
            cursor(
              select r.route_short_name                          as "route",
                     count(*)                                    as "days",
-                    to_char(sum(d.obs_count), 'FM999G999G999')  as "obs",
+                    to_char(sum(d.obs_count), 'FM999G999G999', 'nls_numeric_characters='', ''') as "obs",
                     round(avg(d.median_delay_s))                as "median",
                     round(avg(d.p90_delay_s))                   as "p90",
-                    to_char(round(avg(d.pct_gt5), 1), 'FM990D0') as "pct_gt5",
-                    to_char(round(avg(d.score), 1), 'FM990D0')   as "score"
+                    to_char(round(avg(d.pct_gt5), 1), 'FM990D0', 'nls_numeric_characters='', ''') as "pct_gt5",
+                    to_char(round(avg(d.score), 1), 'FM990D0', 'nls_numeric_characters='', ''') as "score"
                from kfg_agg_route_day d
                join kfg_st_route r on r.route_id = d.route_id
               where d.nap >= trunc(cast(systimestamp at time zone 'Europe/Budapest' as date)) - ]'
@@ -138,6 +139,8 @@ from dual]';
     -- dynamic: no compile-time dependency on the third-party package
         execute immediate q'[
       begin
+        -- a base64 template has no file name to take the format from
+        aop_api26_pkg.g_template_type := 'docx';
         :out := aop_api26_pkg.plsql_call_to_aop(
                   p_data_type       => aop_api26_pkg.c_source_type_sql,
                   p_data_source     => :data_sql,
@@ -223,4 +226,4 @@ end kfg_report;
 /
 
 
--- sqlcl_snapshot {"hash":"07a06c045becd0e8b74eaa44f6b0e7cc9f0db90b","type":"PACKAGE_BODY","name":"KFG_REPORT","schemaName":"KFG","sxml":""}
+-- sqlcl_snapshot {"hash":"cecbc530d5923446b2fcd1a0765ddf739ac18cb5","type":"PACKAGE_BODY","name":"KFG_REPORT","schemaName":"KFG","sxml":""}

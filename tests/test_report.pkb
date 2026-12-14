@@ -51,7 +51,8 @@ create or replace package body kfg_test_report as
         kfg_test.assert_eq('data_sql: 2 lezart nap', 2, l_days);
         kfg_test.assert_eq('data_sql: atlag median 90', 90, l_median);
         kfg_test.assert_eq('data_sql: atlag p90 400', 400, l_p90);
-        kfg_test.assert_eq('data_sql: pontszam 75', 75, to_number(l_score, '990D0'));
+        kfg_test.assert_eq('data_sql: pontszam magyar formatumban', '75,0', l_score);
+        kfg_test.assert_eq('data_sql: megfigyelesszam', '400', l_obs);
       end if;
     end loop;
     close l_routes; close l_data; close l_cur;
