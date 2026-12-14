@@ -1,0 +1,8 @@
+.env
+.env.*
+!.env.example
+*.log
+tmp/
+artifact/
+.DS_Store
+CLAUDE.md
