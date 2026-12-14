@@ -14,8 +14,9 @@ about how that app is changed and shipped, not about the app.
 
 ## Status
 
-December 2026. Releases: **1.0.0** (baseline of the running app) and
-**1.1.0** (a fix shipped through the full lifecycle, see below).
+December 2026. Releases: **1.0.0** (baseline of the running app),
+**1.1.0** (a fix shipped through the full lifecycle, see below) and
+**1.2.0** (a weekly PDF report rendered by APEX Office Print).
 
 ## What CI checks on every push
 
@@ -23,7 +24,7 @@ December 2026. Releases: **1.0.0** (baseline of the running app) and
 
 1. **Fresh install.** Starts Oracle Database Free 23.26, ORDS 26.3 and APEX 26.2
    from scratch. It deploys an artifact built from the commit to an empty
-   schema. Then it runs the PL/SQL test suite (71 tests) and checks over HTTP
+   schema. Then it runs the PL/SQL test suite (82 tests) and checks over HTTP
    that the app home page returns 200.
 2. **Upgrade.** Deploys the previous release tag, then the commit on top.
    This runs the same tests and smoke test.
@@ -54,6 +55,33 @@ App: http://localhost:8201/ords/r/kfg/kesfig/ (public, no login).
   example one downloaded from a GitHub Release.
 - `./run.sh reset` drops the KFG schema and workspace.
 - `scripts/ci.sh` runs the CI checks locally. It recreates the schema.
+
+## Weekly PDF report (APEX Office Print)
+
+Page 11 (navigation bar, "Weekly report (PDF)") downloads a PDF of the last
+seven closed days, per line. APEX Office Print (AOP) renders it from a Word
+template and a SQL data source (`kfg_report`).
+
+AOP is a commercial product of United Codes. Its code is not in this
+repository and not in any release:
+
+```bash
+scripts/install_aop.sh ~/Downloads/aop_cloud_vXX/vXX   # your own AOP download (db/ inside)
+echo 'AOP_API_KEY=...' >> .env                          # key from apexofficeprint.com
+./run.sh install                                        # stores the key, marked secret
+```
+
+- **The schema does not depend on AOP.** `kfg_report` calls AOP with dynamic
+  SQL, so everything compiles without it. Without AOP or a key, page 11 shows
+  a message. CI runs without AOP; the AOP call test is skipped there.
+- **One render a day.** The app is public, and the free AOP plan has a
+  monthly print quota. The first request of a day renders the PDF, and later
+  requests get it from `kfg_report_cache`.
+- **The template is base64 text.** `scripts/make_report_template.py` builds
+  the Word template and stores it base64-encoded as a static file of the app.
+  SQLcl 26.3 `project stage` reads changed APEXLang files as text and fails
+  on a binary file.
+- **AOP stays out of git.** The export filter leaves out `AOP%` objects.
 
 ## Repository layout
 
@@ -98,7 +126,7 @@ git tag vX.Y.Z, push             -> CI, then GitHub Release
   timestamps without a time zone. A deploy and an export in different zones
   moved them by the zone offset; the drift check found it.
 - **Environment values stay out of releases.** The ntfy topic and the API
-  keys are set after the deploy (`docker/post_deploy.sql`,
+  keys (BKK, Groq, AOP) are set after the deploy (`docker/post_deploy.sql`,
   `docker/set_keys.sql`) from `.env`.
 
 ## AI-assisted changes

@@ -86,6 +86,22 @@ Two real defects, both before anything was pushed:
   dates by the offset. The drift check showed the diff. All SQLcl sessions
   now run with `TZ=UTC`.
 
+Release 1.2.0 (the AOP report) added three more:
+
+- **Binary static file breaks `project stage`.** SQLcl 26.3 reads changed
+  APEXLang files as UTF-8 text, and a `.docx` template made the stage fail
+  with `MalformedInputException`. The template is now a base64 text file.
+- **Hand-written APEXLang drifts.** Page 11, its list entry and the messages
+  were written by hand and imported. The import adds identifiers
+  (`executionMappingIdentifier`) and the export orders components its own
+  way, so a fresh deploy exported differently from the source. The drift
+  check failed. The release was rolled back locally, the exported form was
+  committed as the source, and the release was redone. Rule since then:
+  after hand-editing APEXLang, import, export, and commit the export.
+- **Test arithmetic.** Four base64 characters decode to three bytes, so the
+  first magic-byte check compared `PK\x03` with `PK`. The test now takes two
+  bytes.
+
 One more finding needed no fix. After the first deploy, the re-export wrote
 the check constraint of `kfg_rt_raw` with normalised spacing. The DDL and
 the hash were unchanged, so the normalised text was committed and later

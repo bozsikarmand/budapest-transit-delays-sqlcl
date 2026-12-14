@@ -14,8 +14,9 @@ hogyan kerül ki az alkalmazás, nem magáról az alkalmazásról.
 
 ## Állapot
 
-2026. december. Kiadások: **1.0.0** (a futó alkalmazás kiinduló állapota) és
-**1.1.0** (egy javítás a teljes életcikluson végigvezetve, lásd lent).
+2026. december. Kiadások: **1.0.0** (a futó alkalmazás kiinduló állapota),
+**1.1.0** (egy javítás a teljes életcikluson végigvezetve, lásd lent) és
+**1.2.0** (heti PDF-riport APEX Office Printtel).
 
 ## Mit ellenőriz a CI minden pushnál
 
@@ -23,7 +24,7 @@ A `scripts/ci.sh`-t a `.github/workflows/ci.yml` futtatja:
 
 1. **Friss telepítés.** Nulláról elindítja az Oracle Database Free 23.26-ot,
    az ORDS 26.3-at és az APEX 26.2-t. A commitból épített artefaktumot üres
-   sémára telepíti. Utána lefuttatja a PL/SQL-tesztkészletet (71 teszt), és
+   sémára telepíti. Utána lefuttatja a PL/SQL-tesztkészletet (82 teszt), és
    HTTP-n ellenőrzi, hogy az app kezdőlapja 200-at ad.
 2. **Frissítés.** Telepíti az előző kiadás tagjét, majd rá a commitot.
    Ugyanazok a tesztek és a smoke-teszt futnak.
@@ -54,6 +55,33 @@ App: http://localhost:8201/ords/r/kfg/kesfig/ (nyilvános, nincs belépés).
   például a GitHub Release-ből letöltöttet.
 - `./run.sh reset` törli a KFG-sémát és -workspace-t.
 - `scripts/ci.sh` helyben futtatja a CI-ellenőrzéseket. Újra létrehozza a sémát.
+
+## Heti PDF-riport (APEX Office Print)
+
+A 11-es oldal (navigációs sáv, „Heti riport (PDF)”) az utolsó hét lezárt nap
+vonalankénti összesítését tölti le PDF-ben. Az APEX Office Print (AOP)
+készíti egy Word-sablonból és egy SQL-adatforrásból (`kfg_report`).
+
+Az AOP a United Codes kereskedelmi terméke. A kódja nincs benne sem a
+repóban, sem a kiadásokban:
+
+```bash
+scripts/install_aop.sh ~/Downloads/aop_cloud_vXX/vXX   # a saját AOP-letöltésed (benne db/)
+echo 'AOP_API_KEY=...' >> .env                          # kulcs az apexofficeprint.com-ról
+./run.sh install                                        # eltárolja a kulcsot, titkosnak jelölve
+```
+
+- **A séma nem függ az AOP-tól.** A `kfg_report` dinamikus SQL-lel hívja az
+  AOP-t, így minden lefordul nélküle is. AOP vagy kulcs nélkül a 11-es oldal
+  üzenetet mutat. A CI AOP nélkül fut; az AOP-hívás tesztje ott kimarad.
+- **Naponta egy generálás.** Az app nyilvános, az ingyenes AOP-csomagnak
+  pedig havi nyomtatási kerete van. A nap első kérése generálja a PDF-et, a
+  többi a `kfg_report_cache`-ből kapja.
+- **A sablon base64 szöveg.** A `scripts/make_report_template.py` építi a
+  Word-sablont, és base64-kódolva az app statikus fájljaként tárolja. A SQLcl
+  26.3 `project stage` parancsa szövegként olvassa a megváltozott
+  APEXLang-fájlokat, és bináris fájlon elhasal.
+- **Az AOP kimarad a gitből.** Az exportszűrő kihagyja az `AOP%` objektumokat.
 
 ## A repó felépítése
 
@@ -100,7 +128,7 @@ git tag vX.Y.Z, push             -> CI, majd GitHub Release
   futott, az értékek a zónaeltéréssel elcsúsztak; ezt a drift-ellenőrzés
   találta meg.
 - **A környezetfüggő értékek kimaradnak a kiadásból.** Az ntfy-témát és az
-  API-kulcsokat telepítés után állítja be a `docker/post_deploy.sql` és a
+  API-kulcsokat (BKK, Groq, AOP) telepítés után állítja be a `docker/post_deploy.sql` és a
   `docker/set_keys.sql` a `.env`-ből.
 
 ## MI-támogatott változtatások
