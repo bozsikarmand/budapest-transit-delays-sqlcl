@@ -6,6 +6,9 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 set -a; . ./.env; set +a
+# Fixed session time zone: job start dates are exported as zone-less
+# timestamps, so deploy and export must agree on the zone (see docs).
+export TZ=UTC
 login=$(mktemp /tmp/btd-login-XXXXXX.sql)
 trap 'rm -f "${login}"' EXIT
 {

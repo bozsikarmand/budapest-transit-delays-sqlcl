@@ -4,6 +4,7 @@
 #   docker/sqlcl.sh <sys|kfg>                 interactive session
 #   docker/sqlcl.sh <sys|kfg> @script [args]  run a script, then exit
 set -euo pipefail
+export TZ=UTC   # same session time zone as scripts/sql.sh and CI
 who="${1:?usage: sqlcl.sh <sys|kfg> [@script args]}"; shift
 case "${who}" in
   sys) conn="sys/\"${ORACLE_PWD}\"@${DB_CONNECT} as sysdba" ;;

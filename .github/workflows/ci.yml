@@ -1,0 +1,100 @@
+# Every push and pull request: build Oracle Free + ORDS + APEX from scratch,
+# deploy the SQLcl project to an empty schema, run the PL/SQL tests and an
+# HTTP smoke test, upgrade from the previous release and check for drift.
+# A v* tag that passes all of that becomes a GitHub Release with the artifact.
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  SQLCL_URL: https://download.oracle.com/otn_software/java/sqldeveloper/sqlcl-26.3.0.260.1620.zip
+  SQLCL_KEY: sqlcl-26.3.0.260.1620
+
+jobs:
+  deploy-test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - name: Free disk space (the Oracle Free image is about 14 GB)
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc \
+                      /opt/hostedtoolcache/CodeQL /usr/local/share/boost
+          docker system prune -af >/dev/null
+          df -h /
+
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # tags are needed for the upgrade test
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: actions/cache@v4
+        with:
+          path: ~/sqlcl
+          key: ${{ env.SQLCL_KEY }}
+
+      - name: Install SQLcl
+        run: |
+          [ -x ~/sqlcl/bin/sql ] || { curl -fsSL -o /tmp/sqlcl.zip "$SQLCL_URL"; unzip -q /tmp/sqlcl.zip -d ~; }
+          echo "$HOME/sqlcl/bin" >> "$GITHUB_PATH"
+
+      - name: Start Oracle Free and ORDS (first start installs APEX)
+        run: ./run.sh up
+
+      - name: Fresh install, tests, smoke test, upgrade, drift check
+        run: scripts/ci.sh
+
+      - name: Container logs
+        if: failure()
+        run: docker compose logs --tail 200 db ords || true
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: deploy-test
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: actions/cache@v4
+        with:
+          path: ~/sqlcl
+          key: ${{ env.SQLCL_KEY }}
+
+      - name: Install SQLcl
+        run: |
+          [ -x ~/sqlcl/bin/sql ] || { curl -fsSL -o /tmp/sqlcl.zip "$SQLCL_URL"; unzip -q /tmp/sqlcl.zip -d ~; }
+          echo "$HOME/sqlcl/bin" >> "$GITHUB_PATH"
+
+      - name: Build the release artifact
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          sql -S /nolog <<< "project gen-artifact -version ${version} -force
+          exit"
+          cd artifact && sha256sum ./*.zip > SHA256SUMS && cat SHA256SUMS
+
+      - name: Publish the GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" artifact/*.zip artifact/SHA256SUMS --verify-tag --generate-notes
