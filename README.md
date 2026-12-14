@@ -16,7 +16,8 @@ about how that app is changed and shipped, not about the app.
 
 December 2026. Releases: **1.0.0** (baseline of the running app),
 **1.1.0** (a fix shipped through the full lifecycle, see below) and
-**1.2.0** (a weekly PDF report rendered by APEX Office Print).
+**1.2.0** (a weekly PDF report rendered by APEX Office Print) and
+**1.2.1** (its first fix: the AOP call and the number format).
 
 ## What CI checks on every push
 
@@ -24,7 +25,7 @@ December 2026. Releases: **1.0.0** (baseline of the running app),
 
 1. **Fresh install.** Starts Oracle Database Free 23.26, ORDS 26.3 and APEX 26.2
    from scratch. It deploys an artifact built from the commit to an empty
-   schema. Then it runs the PL/SQL test suite (82 tests) and checks over HTTP
+   schema. Then it runs the PL/SQL test suite (83 tests, plus the AOP call where AOP is installed) and checks over HTTP
    that the app home page returns 200.
 2. **Upgrade.** Deploys the previous release tag, then the commit on top.
    This runs the same tests and smoke test.

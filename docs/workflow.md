@@ -102,6 +102,19 @@ Release 1.2.0 (the AOP report) added three more:
   first magic-byte check compared `PK\x03` with `PK`. The test now takes two
   bytes.
 
+Release 1.2.1 fixed what CI cannot see:
+
+- **The AOP call itself.** CI runs without AOP, so 1.2.0 passed every check
+  and still failed on the first call with a real API key ("The AOP Server
+  can not process your request"). A base64 template has no file name, and
+  AOP needs `g_template_type` to know it is a docx. The fix went out as a
+  patch release through the same lifecycle; the 1.2.0 tag was not rewritten.
+  The AOP test runs wherever AOP and a key are installed, and it uses the
+  daily cache, so it costs at most one print a day.
+- **Number format.** The first real PDF showed `1,509,544` and mixed `89` and
+  `89.5`. The data source now formats numbers itself (`1 509 544`, `89,0`),
+  and a test checks the format.
+
 One more finding needed no fix. After the first deploy, the re-export wrote
 the check constraint of `kfg_rt_raw` with normalised spacing. The DDL and
 the hash were unchanged, so the normalised text was committed and later
