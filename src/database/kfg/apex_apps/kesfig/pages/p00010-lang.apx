@@ -1,0 +1,79 @@
+page 10 (
+    name: Language
+    alias: LANG
+    title: "&{KFG_LBL_LANGUAGE_SWITCH}."
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    security {
+        authentication: public
+        pageAccessProtection: unrestricted
+    }
+
+    region atiranyitas (
+        name: Átirányítás
+        type: staticContent
+        source {
+            htmlCode: "&{KFG_LBL_LANGUAGE_SET}!RAW."
+        }
+        layout {
+            sequence: 10
+            slot: body
+        }
+    )
+
+    pageItem P10_LANG (
+        type: hidden
+        layout {
+            sequence: 10
+            region: @atiranyitas
+            slot: regionBody
+        }
+        sessionState {
+            storage: request
+        }
+    )
+
+    pageItem P10_RETURN (
+        type: hidden
+        layout {
+            sequence: 20
+            region: @atiranyitas
+            slot: regionBody
+        }
+        sessionState {
+            storage: request
+        }
+    )
+
+    process set-language (
+        name: Set language
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                  -- only this visitor's APEX session changes (see the
+                  -- set-language application process); then straight back
+                  -- to the page the switch was made on, in the same session
+                  if :P10_LANG in ('hu', 'en') then
+                    apex_util.set_session_lang(:P10_LANG);
+                  end if;
+                  apex_util.redirect_url(apex_page.get_url(
+                    p_page => case when regexp_like(:P10_RETURN, '^[0-9]{1,5}$')
+                                   then :P10_RETURN else '1' end));
+                end;
+                ```
+        }
+        execution {
+            sequence: 10
+            point: beforeHeader
+        }
+        advanced {
+            executionMappingIdentifier: 7241815570993737
+        }
+    )
+
+)
+
