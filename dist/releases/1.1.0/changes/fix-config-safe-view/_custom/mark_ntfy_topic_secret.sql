@@ -5,8 +5,9 @@
 
 
 -- Anyone who knows the ntfy topic can subscribe to the alerts, so the topic is
--- a secret. Data change: SQLcl stage diffs DDL only, so it is a custom
--- changeset. Idempotent.
+-- a secret. This is a data change, and SQLcl stage diffs DDL only: hence a
+-- custom file. Idempotent. (Liquibase reads any comment line that starts with
+-- the word "changeset" as a new header, so keep that word mid-line here.)
 update kfg_config
    set is_secret = 1
  where key = 'NTFY_TOPIC'
