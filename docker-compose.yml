@@ -93,6 +93,7 @@ services:
       APEX_ADMIN_PASSWORD: ${APEX_ADMIN_PASSWORD:-}
       GROQ_API_KEY: ${GROQ_API_KEY:-}
       BKK_API_KEY: ${BKK_API_KEY:-}
+      AOP_API_KEY: ${AOP_API_KEY:-}
       NTFY_TOPIC: ${NTFY_TOPIC:-}
     volumes:
       - ./:/work:ro,z

@@ -47,6 +47,6 @@ cd /work
 
 step "4/4 Environment settings, optional keys, check"
 $S kfg @docker/post_deploy.sql "\"${NTFY_TOPIC:-}\""
-$S kfg @docker/set_keys.sql "\"${GROQ_API_KEY:-}\"" "\"${BKK_API_KEY:-}\""
+$S kfg @docker/set_keys.sql "\"${GROQ_API_KEY:-}\"" "\"${BKK_API_KEY:-}\"" "\"${AOP_API_KEY:-}\""
 $S kfg @docker/check.sql
 echo "Install finished in $(( SECONDS - t0 ))s."

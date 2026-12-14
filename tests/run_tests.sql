@@ -24,6 +24,8 @@ whenever sqlerror exit sql.sqlcode
 @tests/test_anal.pkb
 @tests/test_conf.pks
 @tests/test_conf.pkb
+@tests/test_report.pks
+@tests/test_report.pkb
 
 -- Futtatas
 -- Előző, esetleg megszakadt futások tesztmaradékainak takarítása
@@ -36,6 +38,8 @@ begin
   delete from kfg_st_calendar_dates  where service_id like 'SVC%';
   delete from kfg_st_trip            where trip_id like 'T-%';
   delete from kfg_st_stop            where stop_id like 'S-%';
+  delete from kfg_agg_route_day      where route_id like 'R-%';
+  delete from kfg_report_cache       where days = 99;
   delete from kfg_st_route           where route_id like 'R-%';
   update kfg_rt_raw set feed_timestamp = -raw_id where feed_timestamp in (1729000008, 1729000099, -1729000008, -1729000099);
   commit;
@@ -47,6 +51,7 @@ exec kfg_test_fetch_parse.run;
 exec kfg_test_metrics.run;
 exec kfg_test_anal.run;
 exec kfg_test_conf.run;
+exec kfg_test_report.run;
 exec kfg_test.summary;
 
 prompt MINDEN TESZT LEFUTOTT
