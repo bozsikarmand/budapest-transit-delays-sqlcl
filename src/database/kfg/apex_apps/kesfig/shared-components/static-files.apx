@@ -28,8 +28,8 @@ file "js/kfg-theme.js" (
     charSet: utf-8
 )
 
-
 file "templates/kfg-weekly-report.docx.b64" (
     mimeType: text/plain
     charSet: utf-8
 )
+

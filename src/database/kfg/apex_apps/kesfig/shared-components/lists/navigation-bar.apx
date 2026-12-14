@@ -20,21 +20,6 @@ list navigation-bar (
         }
     )
 
-    entry riport (
-        label: "&{KFG_LBL_REPORT}."
-        icon {
-            imageIconCssClasses: fa-file-pdf-o
-        }
-        layout {
-            sequence: 5
-        }
-        link {
-            target: {
-                page: 11
-            }
-        }
-    )
-
     entry nyelv (
         label: "&{KFG_LBL_LANGUAGE}."
         icon {
@@ -102,6 +87,21 @@ list navigation-bar (
         serverSideCondition {
             type: expression
             plsqlExpression: :KFG_NTFY_URL is not null
+        }
+    )
+
+    entry riport (
+        label: "&{KFG_LBL_REPORT}."
+        icon {
+            imageIconCssClasses: fa-file-pdf-o
+        }
+        layout {
+            sequence: 5
+        }
+        link {
+            target: {
+                page: 11
+            }
         }
     )
 
