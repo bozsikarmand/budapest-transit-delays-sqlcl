@@ -90,6 +90,21 @@ list navigation-bar (
         }
     )
 
+    entry riport (
+        label: "&{KFG_LBL_REPORT}."
+        icon {
+            imageIconCssClasses: fa-file-pdf-o
+        }
+        layout {
+            sequence: 5
+        }
+        link {
+            target: {
+                page: 11
+            }
+        }
+    )
+
     entry sign-out (
         label: "&{KIJELENTKEZES_1}."
         icon {
