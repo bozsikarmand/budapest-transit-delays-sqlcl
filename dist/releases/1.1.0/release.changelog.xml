@@ -5,4 +5,7 @@
                       http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.3.xsd">
 <include file="changes/fix-config-safe-view/stage.changelog.xml" relativeToChangelogFile="true"/>
 <!--CHANGES-->
+<changeSet id="release-1.1.0" author="KFG">
+<tagDatabase tag="1.1.0"/>
+</changeSet>
 </databaseChangeLog>
