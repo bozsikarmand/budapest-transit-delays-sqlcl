@@ -1,0 +1,52 @@
+page 11 (
+    name: Report
+    alias: RIPORT
+    title: "&{KFG_LBL_REPORT}."
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    security {
+        authentication: public
+        pageAccessProtection: unrestricted
+    }
+
+    region nem-elerheto (
+        name: Nem érhető el
+        type: staticContent
+        source {
+            htmlCode: "&{KFG_MSG_REPORT_UNAVAILABLE}."
+        }
+        layout {
+            sequence: 10
+            slot: body
+        }
+    )
+
+    process download-report (
+        name: Download weekly report
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                  -- AOP is optional (scripts/install_aop.sh): without it, or
+                  -- without an API key, the page shows the message region
+                  if kfg_report.aop_installed and kfg_report.api_key_configured then
+                    kfg_report.download(p_days => 7);
+                  end if;
+                exception
+                  when apex_application.e_stop_apex_engine then
+                    raise;
+                  when others then
+                    apex_debug.error('kfg_report.download failed: %s', sqlerrm);
+                end;
+                ```
+        }
+        execution {
+            sequence: 10
+            point: beforeHeader
+        }
+    )
+
+)

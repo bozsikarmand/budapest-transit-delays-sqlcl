@@ -24,7 +24,8 @@ begin
   for h in (select column_value as host
               from table(sys.odcivarchar2list(
                      'opendata.bkk.hu', '*.bkk.hu', 'api.groq.com',
-                     'ntfy.sh', 'api.open-meteo.com'))) loop
+                     'ntfy.sh', 'api.open-meteo.com',
+                     'api.apexofficeprint.com', 'api-eu.apexofficeprint.com'))) loop
     dbms_network_acl_admin.append_host_ace(
       host       => h.host,   -- no port range: 'resolve' does not accept one
       ace        => xs$ace_type(privilege_list => xs$name_list('connect', 'resolve'),
