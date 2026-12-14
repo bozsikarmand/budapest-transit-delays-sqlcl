@@ -62,6 +62,8 @@ object_name not like 'DM$%',      -- covers tables, views, indexes
 object_name not like 'I_MLOG$%',      -- covers Materialized Views Logs Indexes
 object_name not like 'I_SNAP$%',
 
+-- Test packages live in tests/ and are installed only by the test run
+object_name not like 'KFG_TEST%',
 -- Grants from SYS are provisioning (docker/sys_setup.sql), not application code
 export_type not in ('USER_SYS_PRIVS','USER_ROLE_PRIVS','USER','ALL_USERS','DBA_ROLES','ALL_TAB_PRIVS'),
 
