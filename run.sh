@@ -4,7 +4,10 @@
 #
 #   ./run.sh up        start Oracle Free + ORDS; first run downloads and
 #                      installs APEX 26.2 (15-30 min), later runs are fast
-#   ./run.sh install   schema, APEX workspace and app 103 (idempotent)
+#   ./run.sh install [artifact.zip]
+#                      provision KFG and deploy: an artifact built from the
+#                      working tree, or the given release artifact
+#   ./run.sh reset     drop the KFG schema and workspace (for clean deploys)
 #   ./run.sh demo      load synthetic demo data (no BKK key needed)
 #   ./run.sh test      run the PL/SQL test suite
 #   ./run.sh status    container status and app URL
@@ -72,6 +75,10 @@ case "${cmd}" in
     ensure_env
     tool docker/install.sh "$@"
     echo "App: $(app_url)"
+    ;;
+  reset)
+    ensure_env
+    tool docker/sqlcl.sh sys @docker/reset_schema.sql
     ;;
   demo)
     ensure_env

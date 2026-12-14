@@ -1,8 +1,7 @@
--- docker/install_schema.sql - db/install.sql + ntfy topic + recompile + report.
--- Run as KFG: @docker/install_schema.sql <ntfy_topic or empty>
-set verify off define on serveroutput on
-@db/install.sql
-set define on
+-- docker/post_deploy.sql - environment settings after an artifact deploy.
+-- Run as KFG: @docker/post_deploy.sql <ntfy_topic or empty>
+-- Not part of the release: these are per-environment values, not code.
+set verify off define on serveroutput on feedback off
 begin
   kfg_conf.set_value('NTFY_TOPIC', nvl(trim('&1'), null));
   commit;

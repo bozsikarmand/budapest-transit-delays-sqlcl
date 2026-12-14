@@ -1,34 +1,52 @@
 #!/usr/bin/env bash
 # ============================================================================
-# docker/install.sh - full local install, run inside the sqlcl tool container
-# by ./run.sh install. Idempotent: rerunning reinstalls code and the app,
-# data in the KFG tables is kept (DDL errors for existing tables are expected
-# and reported as "already exists").
+# docker/install.sh - provision KFG and deploy a SQLcl project artifact.
+# Runs inside the sqlcl tool container (./run.sh install [artifact.zip]).
+#
+#   no argument      build an artifact from the working tree (dist/) and
+#                    deploy it: what CI does for every push
+#   artifact.zip     deploy that artifact as is, e.g. a downloaded release
+#
+# Liquibase records every changeset it runs, so rerunning is safe: only new
+# changesets are applied and table data is kept.
 # ============================================================================
 set -euo pipefail
 cd /work
-S=docker/sqlcl.sh
+S=/work/docker/sqlcl.sh
 : "${KFG_PASSWORD:?}" "${APEX_ADMIN_PASSWORD:?}"
 t0=$SECONDS
 step() { echo; echo "== $* ($(( SECONDS - t0 ))s)"; }
 
-step "1/5 SYS: KFG schema, grants, network ACL, APEX workspace"
+artifact="${1:-}"
+
+step "1/4 SYS: KFG schema, grants, network ACL, APEX workspace"
 $S sys @docker/sys_setup.sql "\"${KFG_PASSWORD}\"" "\"${APEX_ADMIN_PASSWORD}\""
 
-step "2/5 KFG schema objects (db/install.sql)"
-$S kfg @docker/install_schema.sql "\"${NTFY_TOPIC:-}\"" | grep -vE '^\s*$' | tail -25
+# /work is read-only: SQLcl writes artifacts and logs into a scratch copy.
+rm -rf /tmp/proj && mkdir -p /tmp/proj
+tar -C /work --exclude=./artifact --exclude=./var --exclude=./.git -cf - . | tar -C /tmp/proj -xf -
+cd /tmp/proj
 
-step "3/5 APEX app 103 import (APEXlang, SQLcl apex import)"
-rm -rf /tmp/app && cp -r apex /tmp/app
-rm -rf /tmp/app/snapshot
-$S kfg "apex import -input /tmp/app -id 103 -alias KESFIG" | tee /tmp/import.log
-if grep -qiE 'Compile Errors|^ORA-|Error:' /tmp/import.log; then
-  echo "ERROR: app import failed (see above)." >&2; exit 1
+if [[ -z "${artifact}" ]]; then
+  step "2/4 Build artifact from the working tree"
+  $S kfg "project gen-artifact -name btd -version local -force" | grep -vE '^\s*$' | tail -5
+  artifact=/tmp/proj/artifact/btd-local.zip
+else
+  [[ "${artifact}" = /* ]] || artifact="/work/${artifact}"
+  [[ -f "${artifact}" ]] || { echo "ERROR: artifact not found: ${artifact}" >&2; exit 1; }
+  step "2/4 Use artifact $(basename "${artifact}")"
 fi
 
-step "4/5 Optional keys (Groq credential, BKK key) from .env"
-$S kfg @docker/set_keys.sql "\"${GROQ_API_KEY:-}\"" "\"${BKK_API_KEY:-}\""
+step "3/4 Deploy (Liquibase via SQLcl project deploy)"
+mkdir -p /tmp/lb
+$S kfg "project deploy -file ${artifact} -log-path /tmp/lb" | tee /tmp/deploy.log | grep -E 'Running Changeset|Operation completed|ERROR|ORA-' | tail -15
+if ! grep -q 'Operation completed successfully' /tmp/deploy.log || grep -qE '^(ORA-|Error)' /tmp/deploy.log; then
+  echo "ERROR: deploy failed. Full log:" >&2; cat /tmp/deploy.log >&2; exit 1
+fi
+cd /work
 
-step "5/5 Check"
+step "4/4 Environment settings, optional keys, check"
+$S kfg @docker/post_deploy.sql "\"${NTFY_TOPIC:-}\""
+$S kfg @docker/set_keys.sql "\"${GROQ_API_KEY:-}\"" "\"${BKK_API_KEY:-}\""
 $S kfg @docker/check.sql
 echo "Install finished in $(( SECONDS - t0 ))s."
