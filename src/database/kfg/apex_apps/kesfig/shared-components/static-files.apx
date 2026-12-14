@@ -29,6 +29,7 @@ file "js/kfg-theme.js" (
 )
 
 
-file "templates/kfg-weekly-report.docx" (
-    mimeType: application/vnd.openxmlformats-officedocument.wordprocessingml.document
+file "templates/kfg-weekly-report.docx.b64" (
+    mimeType: text/plain
+    charSet: utf-8
 )

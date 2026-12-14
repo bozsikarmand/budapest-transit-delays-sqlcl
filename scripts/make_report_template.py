@@ -1,17 +1,26 @@
 """Build the AOP Word template for the weekly delay report.
 
 AOP fills {tags} from kfg_report.data_sql; {#routes}...{/routes} in one table
-row repeats that row per route. Run from the repository root:
+row repeats that row per route.
+
+The template is stored base64-encoded, as a text static file of the APEX app:
+SQLcl 26.3 `project stage` reads changed APEXlang files as UTF-8 text and
+fails on a binary .docx. kfg_report.template_base64 reads it back.
+
+Run from the repository root:
 
     uv run --no-project --with python-docx python scripts/make_report_template.py
 """
+import base64
+import io
+import textwrap
 from pathlib import Path
 
 from docx import Document
 from docx.enum.table import WD_TABLE_ALIGNMENT
 from docx.shared import Pt, RGBColor
 
-OUT = Path("src/database/kfg/apex_apps/kesfig/shared-components/static-files/templates/kfg-weekly-report.docx")
+OUT = Path("src/database/kfg/apex_apps/kesfig/shared-components/static-files/templates/kfg-weekly-report.docx.b64")
 
 doc = Document()
 style = doc.styles["Normal"]
@@ -39,6 +48,8 @@ for i, (h, c) in enumerate(zip(headers, cells)):
 foot = doc.add_paragraph("Adatforrás: BKK OpenData (CC BY 4.0). Generálta: APEX Office Print.")
 foot.runs[0].font.size = Pt(8)
 
+buf = io.BytesIO()
+doc.save(buf)
 OUT.parent.mkdir(parents=True, exist_ok=True)
-doc.save(OUT)
+OUT.write_text("\n".join(textwrap.wrap(base64.b64encode(buf.getvalue()).decode("ascii"), 76)) + "\n")
 print(OUT)

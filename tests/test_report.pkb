@@ -57,6 +57,10 @@ create or replace package body kfg_test_report as
     close l_routes; close l_data; close l_cur;
     kfg_test.assert_true('data_sql: teszt-vonal benne', l_found);
 
+    -- sablon: base64 statikus fajl, visszafejtve docx (zip: PK)
+    kfg_test.assert_eq('sablon: docx (PK)', 'PK', utl_raw.cast_to_varchar2(utl_raw.substr(
+      utl_encode.base64_decode(utl_raw.cast_to_raw(dbms_lob.substr(kfg_report.template_base64, 4, 1))), 1, 2)));
+
     -- cache: ha van mai sor, AOP-hivas nelkul azt adja vissza
     insert into kfg_report_cache (report_day, days, output_type, content)
     values (l_today, 99, 'pdf', utl_raw.cast_to_raw('CACHED'));
@@ -67,9 +71,7 @@ create or replace package body kfg_test_report as
     -- AOP: csak ha telepitve es van kulcs (CI-ban nincs); a cache miatt
     -- naponta legfeljebb egy nyomtatas
     if kfg_report.aop_installed and kfg_report.api_key_configured then
-      apex_session.create_session(p_app_id => 103, p_page_id => 11, p_username => 'nobody');
       l_blob := kfg_report.cached(7, 'pdf');
-      apex_session.delete_session;
       kfg_test.assert_eq('AOP: PDF keszult', '%PDF',
                          utl_raw.cast_to_varchar2(dbms_lob.substr(l_blob, 4, 1)));
     else

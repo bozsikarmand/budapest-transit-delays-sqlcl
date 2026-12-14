@@ -46,6 +46,42 @@ create or replace package body kfg.kfg_report as
 from dual]';
     end data_sql;
 
+    function template_base64 return clob is
+
+        l_file blob;
+        l_clob clob;
+        l_dest integer := 1;
+        l_src  integer := 1;
+        l_ctx  integer := dbms_lob.default_lang_ctx;
+        l_warn integer;
+    begin
+        select
+            file_content
+        into l_file
+        from
+            apex_application_static_files
+        where
+                application_id = c_app_id
+            and file_name = c_template;
+
+        dbms_lob.createtemporary(l_clob, true);
+        dbms_lob.converttoclob(l_clob,
+                               l_file,
+                               dbms_lob.lobmaxsize,
+                               l_dest,
+                               l_src,
+                               nls_charset_id('AL32UTF8'),
+                               l_ctx,
+                               l_warn);
+
+        return replace(
+            replace(l_clob,
+                    chr(13)),
+            chr(10)
+        );
+
+    end template_base64;
+
     function aop_installed return boolean is
         l_valid pls_integer;
     begin
@@ -105,7 +141,7 @@ from dual]';
         :out := aop_api26_pkg.plsql_call_to_aop(
                   p_data_type       => aop_api26_pkg.c_source_type_sql,
                   p_data_source     => :data_sql,
-                  p_template_type   => aop_api26_pkg.c_source_type_apex,
+                  p_template_type   => aop_api26_pkg.c_source_type_clob_base64,
                   p_template_source => :template,
                   p_output_type     => :output_type,
                   p_output_filename => :filename,
@@ -113,7 +149,7 @@ from dual]';
                   p_api_key         => :api_key,
                   p_app_id          => :app_id);
       end;]'
-            using out l_out, in data_sql(p_days), in c_template, in p_output_type, in out l_filename, in nvl(
+            using out l_out, in data_sql(p_days), in template_base64, in p_output_type, in out l_filename, in nvl(
                 config('AOP_URL'),
                 'https://api.apexofficeprint.com/'
             ), in config('AOP_API_KEY'), in c_app_id;
@@ -187,4 +223,4 @@ end kfg_report;
 /
 
 
--- sqlcl_snapshot {"hash":"497e65f97f5ed537bbb71e8560cbb09594241225","type":"PACKAGE_BODY","name":"KFG_REPORT","schemaName":"KFG","sxml":""}
+-- sqlcl_snapshot {"hash":"07a06c045becd0e8b74eaa44f6b0e7cc9f0db90b","type":"PACKAGE_BODY","name":"KFG_REPORT","schemaName":"KFG","sxml":""}
