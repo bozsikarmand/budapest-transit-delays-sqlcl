@@ -6,7 +6,7 @@
     "version" : "26.3.0.0"
   },
   "schemas" : [ "KFG" ],
-  "lastReleaseVersion" : "1.2.0",
+  "lastReleaseVersion" : "1.2.1",
   "apex" : {
     "apexlang" : true
   },
