@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xmlns:n0="http://www.oracle.com/xml/ns/dbchangelog-ext"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.3.xsd">
+<changeSet id="INSTALL_kesfig" author="SQLCL-Generated" logicalFilePath="releases/apex/kesfig/kesfig.xml" failOnError="true" runOnChange="true">
+    <n0:runApexScript objectName="install" objectType="SCRIPT" ownerName="SQLCL-Generated" sourceType="STRING" relativeToChangelogFile="true" >
+        <n0:source><![CDATA[
+-- sqlcl_checksum  4643e24ba2fff2d3104ae5b6f896725984b13a6e
+-- sqlcl_apexlang_payload_hash 28dabe73a3af15a3aa874c5e5428fee8f2f26cb8dd9bb5c03fa1874502a278d2
+declare
+  -- sqlcl version       = 26.3.0.0 
+  -- override_schema     = ${apex.kesfig.schema}
+  -- override_alias      = ${apex.kesfig.alias}
+  -- override_workspace  = ${apex.kesfig.workspace}
+  -- override_app_id     = ${apex.kesfig.appId}
+
+  l_app_id varchar2(255) := q'[103]';
+
+  l_override_workspace varchar2(255) := q'[${apex.kesfig.workspace}]';
+  l_override_schema varchar2(255) := q'[${apex.kesfig.schema}]';
+  l_override_alias varchar2(255) := q'[${apex.kesfig.alias}]';
+  l_override_app_id varchar2(255) := q'[${apex.kesfig.appId}]';
+  l_generate_offset boolean := false;
+
+  function get_prop_default(p_prop_name varchar2)
+    return varchar2
+  is
+  begin
+    return '${apex.kesfig.' || p_prop_name || '}';
+  end;
+begin
+  apex_application_install.clear_all();
+
+  if l_override_workspace != get_prop_default('workspace')
+     and trim(l_override_workspace) is not null then
+    apex_application_install.set_workspace(l_override_workspace);
+    commit;
+  end if;
+
+  if l_override_app_id != get_prop_default('appId')
+     and trim(l_override_app_id) is not null then
+    apex_application_install.set_application_id(l_override_app_id);
+    l_generate_offset := true;
+  elsif trim(l_app_id) is not null then
+    apex_application_install.set_application_id(l_app_id);
+  end if;
+
+  if l_override_schema != get_prop_default('schema')
+     and trim(l_override_schema) is not null then
+    apex_application_install.set_schema(l_override_schema);
+  end if;
+
+  if l_override_alias != get_prop_default('alias')
+     and trim(l_override_alias) is not null then
+    apex_application_install.set_application_alias(l_override_alias);
+    l_generate_offset := true;
+  end if;
+
+  if l_generate_offset then
+    apex_application_install.generate_offset();
+  end if;
+end;
+/
+apex import -input kesfig
+        ]]></n0:source>
+    </n0:runApexScript>
+</changeSet>
+</databaseChangeLog> 
