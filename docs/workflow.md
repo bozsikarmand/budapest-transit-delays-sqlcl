@@ -115,6 +115,21 @@ Release 1.2.1 fixed what CI cannot see:
   `89.5`. The data source now formats numbers itself (`1 509 544`, `89,0`),
   and a test checks the format.
 
+Release 1.2.2 fixed two defects that came with the baseline. The tests had
+passed because neither case was covered:
+
+- **Repeated alerts.** `build_alerts` compared keys made of `route_id` with
+  keys made of `route_short_name`, so every hourly rebuild pushed the alerts
+  of the day again. Three rebuilds with a logging stub of `kfg_notify` sent
+  three messages before the fix and one after it. The test suite does not
+  cover this yet.
+- **Prediction from whole days.** `build_prediction` promised the score of
+  the same hour on earlier days but averaged the scores of the whole days. A
+  new test failed on the old code (4.2 instead of 100).
+- **A test that failed late in the evening.** Between 23:00 and midnight the
+  next hour belongs to the next day, but the older prediction test looked for
+  today's row.
+
 One more finding needed no fix. After the first deploy, the re-export wrote
 the check constraint of `kfg_rt_raw` with normalised spacing. The DDL and
 the hash were unchanged, so the normalised text was committed and later

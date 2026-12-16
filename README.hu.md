@@ -15,9 +15,10 @@ hogyan kerül ki az alkalmazás, nem magáról az alkalmazásról.
 ## Állapot
 
 2026. december. Kiadások: **1.0.0** (a futó alkalmazás kiinduló állapota),
-**1.1.0** (egy javítás a teljes életcikluson végigvezetve, lásd lent) és
-**1.2.0** (heti PDF-riport APEX Office Printtel) és
-**1.2.1** (az első javítása: az AOP-hívás és a számformátum).
+**1.1.0** (egy javítás a teljes életcikluson végigvezetve, lásd lent),
+**1.2.0** (heti PDF-riport APEX Office Printtel),
+**1.2.1** (az első javítása: az AOP-hívás és a számformátum) és
+**1.2.2** (az ismétlődő késésriasztások és a következő órai előrejelzés javítása).
 
 ## Mit ellenőriz a CI minden pushnál
 
