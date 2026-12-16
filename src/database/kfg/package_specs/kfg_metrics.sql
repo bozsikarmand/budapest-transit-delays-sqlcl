@@ -17,10 +17,12 @@ create or replace package kfg.kfg_metrics as
         p_full in boolean default false
     );
 
-  -- Megbizhatosagi pontszam 0..100 a vonal+nap alapjan (modszertan szerint)
+  -- Megbizhatosagi pontszam 0..100 a vonal+nap alapjan (modszertan szerint);
+  -- p_hour megadasakor csak a nap adott orajabol
     function reliability_score (
         p_route_id in varchar2,
-        p_day      in date
+        p_day      in date,
+        p_hour     in integer default null
     ) return number;
 
   -- Retencio (lasd a torzs kommentjet) - a build_all hivja
@@ -92,4 +94,4 @@ end kfg_metrics;
 /
 
 
--- sqlcl_snapshot {"hash":"4004563a37cfaf8a0ae47767ed297fdeb46b69b9","type":"PACKAGE_SPEC","name":"KFG_METRICS","schemaName":"KFG","sxml":""}
+-- sqlcl_snapshot {"hash":"c0fbce79e1f0f2558d5aed992b9b441b45676e60","type":"PACKAGE_SPEC","name":"KFG_METRICS","schemaName":"KFG","sxml":""}

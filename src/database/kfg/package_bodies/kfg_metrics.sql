@@ -149,7 +149,8 @@ create or replace package body kfg.kfg_metrics as
   -- --------------------------------------------------------------------------
     function reliability_score (
         p_route_id in varchar2,
-        p_day      in date
+        p_day      in date,
+        p_hour     in integer default null
     ) return number is
         l_avg number;
         l_pct number;
@@ -164,7 +165,9 @@ create or replace package body kfg.kfg_metrics as
             kfg_agg_route_hour
         where
                 route_id = p_route_id
-            and nap = p_day;
+            and nap = p_day
+            and ( p_hour is null
+                  or ora = p_hour );
 
         if l_avg is null then
             return null;  -- nincs eleg adat
@@ -1023,6 +1026,7 @@ create or replace package body kfg.kfg_metrics as
     -- push az ujonnan keletkezett riasztasokrol (hiba sosem allhatja le az epites)
         for r in (
             select
+                af.route_id,
                 sr.route_short_name,
                 af.ora,
                 af.hourly_pct_gt5,
@@ -1034,7 +1038,9 @@ create or replace package body kfg.kfg_metrics as
                 af.nap = coalesce(p_day,
                                   trunc(cast(systimestamp at time zone 'Europe/Budapest' as date)))
         ) loop
-            l_kulcs := r.route_short_name
+      -- ugyanaz a kulcs, mint az l_elott-ben (route_id): a rovid nevvel minden
+      -- ujraepiteskor ujnak latszott a regi riasztas is
+            l_kulcs := r.route_id
                        || '-'
                        || r.ora;
             l_utan(l_kulcs) := 1;
@@ -1098,8 +1104,9 @@ create or replace package body kfg.kfg_metrics as
                     least(
                         greatest(
                             coalesce((
+             -- az adott ora pontszama, nem a teljes napoke
                                 select
-                                    avg(kfg_metrics.reliability_score(a.route_id, a.nap))
+                                    avg(kfg_metrics.reliability_score(a.route_id, a.nap, a.ora))
                                 from
                                     kfg_agg_route_hour a
                                 where
@@ -1395,4 +1402,4 @@ end kfg_metrics;
 /
 
 
--- sqlcl_snapshot {"hash":"cbbbde094e82c38aa641a86e65d5f6b425035e7e","type":"PACKAGE_BODY","name":"KFG_METRICS","schemaName":"KFG","sxml":""}
+-- sqlcl_snapshot {"hash":"bbb77f9812c709605158d5148879457a9e1e9c1a","type":"PACKAGE_BODY","name":"KFG_METRICS","schemaName":"KFG","sxml":""}
