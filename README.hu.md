@@ -25,7 +25,7 @@ A `scripts/ci.sh`-t a `.github/workflows/ci.yml` futtatja:
 
 1. **Friss telepítés.** Nulláról elindítja az Oracle Database Free 23.26-ot,
    az ORDS 26.3-at és az APEX 26.2-t. A commitból épített artefaktumot üres
-   sémára telepíti. Utána lefuttatja a PL/SQL-tesztkészletet (83 teszt, és ahol telepítve van, az AOP-hívás tesztje), és
+   sémára telepíti. Utána lefuttatja a PL/SQL-tesztkészletet (85 teszt, és ahol telepítve van, az AOP-hívás tesztje), és
    HTTP-n ellenőrzi, hogy az app kezdőlapja 200-at ad.
 2. **Frissítés.** Telepíti az előző kiadás tagjét, majd rá a commitot.
    Ugyanazok a tesztek és a smoke-teszt futnak.

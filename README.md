@@ -25,7 +25,7 @@ December 2026. Releases: **1.0.0** (baseline of the running app),
 
 1. **Fresh install.** Starts Oracle Database Free 23.26, ORDS 26.3 and APEX 26.2
    from scratch. It deploys an artifact built from the commit to an empty
-   schema. Then it runs the PL/SQL test suite (83 tests, plus the AOP call where AOP is installed) and checks over HTTP
+   schema. Then it runs the PL/SQL test suite (85 tests, plus the AOP call where AOP is installed) and checks over HTTP
    that the app home page returns 200.
 2. **Upgrade.** Deploys the previous release tag, then the commit on top.
    This runs the same tests and smoke test.
