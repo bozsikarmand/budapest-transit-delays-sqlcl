@@ -135,6 +135,19 @@ the check constraint of `kfg_rt_raw` with normalised spacing. The DDL and
 the hash were unchanged, so the normalised text was committed and later
 round trips are stable.
 
+Release 1.2.3 changed only the APEX app: with fewer than 3 history days the
+analysis page shows "not enough data" instead of a predicted score. Two
+points about the lifecycle:
+
+- **No release folder for an app-only change.** `project stage` rewrote only
+  `dist/releases/apex/`, and `project release` stopped because
+  `dist/releases/next` did not exist. The app changeset runs on change, so
+  any deploy brings the new app; the release consisted of the version bump
+  in `.dbtools/project.config.json` and the tag.
+- **The export orders messages by name.** The two new messages were added at
+  the end of `messages.apx` by hand; the export moved them. The exported
+  form was committed before the final stage, and the drift check passed.
+
 ## AI-assisted work
 
 This repository was built with Claude Code, an AI coding agent working in
