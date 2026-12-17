@@ -2651,6 +2651,20 @@ textMessage KFG_DIGEST_FMT (
     }
 )
 
+textMessage KFG_KEVES_ADAT (
+    message {
+        text: not enough data
+        language: en
+    }
+)
+
+textMessage KFG_KEVES_ADAT (
+    message {
+        text: kevés adat
+        language: hu
+    }
+)
+
 textMessage KFG_LBL_BEST_LINE (
     message {
         text: Best line today
@@ -6845,16 +6859,3 @@ textMessage ZAVAR_NELKULI_ORA_ (
     }
 )
 
-textMessage KFG_KEVES_ADAT (
-    message {
-        text: not enough data
-        language: en
-    }
-)
-
-textMessage KFG_KEVES_ADAT (
-    message {
-        text: kevés adat
-        language: hu
-    }
-)
