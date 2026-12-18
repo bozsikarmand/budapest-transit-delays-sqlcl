@@ -19,8 +19,9 @@ December 2026. Releases: **1.0.0** (baseline of the running app),
 **1.2.0** (a weekly PDF report rendered by APEX Office Print),
 **1.2.1** (its first fix: the AOP call and the number format),
 **1.2.2** (repeated delay alerts and the next-hour prediction fixed),
-**1.2.3** (no predicted score from fewer than 3 history days) and
-**1.2.4** (implausible delays left out, service-day start fixed).
+**1.2.3** (no predicted score from fewer than 3 history days),
+**1.2.4** (implausible delays left out, service-day start fixed) and
+**1.2.5** (whole minutes shown as "1.0" on the home page, not "1.").
 
 ## What CI checks on every push
 

@@ -19,8 +19,9 @@ hogyan kerül ki az alkalmazás, nem magáról az alkalmazásról.
 **1.2.0** (heti PDF-riport APEX Office Printtel),
 **1.2.1** (az első javítása: az AOP-hívás és a számformátum),
 **1.2.2** (az ismétlődő késésriasztások és a következő órai előrejelzés javítása),
-**1.2.3** (3 napnál kevesebb előzményből nincs várható pontszám) és
-**1.2.4** (a hibás késések kimaradnak, javított szolgáltatásinap-kezdet).
+**1.2.3** (3 napnál kevesebb előzményből nincs várható pontszám),
+**1.2.4** (a hibás késések kimaradnak, javított szolgáltatásinap-kezdet) és
+**1.2.5** (a kezdőlapon az egész percek „1,0” alakúak, nem „1,”).
 
 ## Mit ellenőriz a CI minden pushnál
 

@@ -156,6 +156,9 @@ Release 1.2.4 fixed two defects in one view, `kfg_vw_dep_delay_obs`:
   hours, not from midnight. The two differ by one hour on the clock-change
   days. The new tests failed on the old view.
 
+Release 1.2.5 is app-only like 1.2.3: the home page showed whole minutes as
+"1," because the number format `D9` leaves a zero decimal out; `D0` prints it.
+
 ## AI-assisted work
 
 This repository was built with Claude Code, an AI coding agent working in
