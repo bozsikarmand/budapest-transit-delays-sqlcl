@@ -148,6 +148,14 @@ points about the lifecycle:
   the end of `messages.apx` by hand; the export moved them. The exported
   form was committed before the final stage, and the drift check passed.
 
+Release 1.2.4 fixed two defects in one view, `kfg_vw_dep_delay_obs`:
+
+- **Implausible delays.** Delays outside -5 minutes to +3 hours are bad data
+  and no longer reach the metrics.
+- **Service-day start.** Static departure times count from noon minus 12
+  hours, not from midnight. The two differ by one hour on the clock-change
+  days. The new tests failed on the old view.
+
 ## AI-assisted work
 
 This repository was built with Claude Code, an AI coding agent working in
